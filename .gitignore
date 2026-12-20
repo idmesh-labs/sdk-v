@@ -1,0 +1,4 @@
+*.exe
+/examples/basic/basic
+/data/
+*.local.toml
