@@ -36,6 +36,10 @@ pub:
 
 Types: `NodeMetadata`, `TokenSet`, `UserInfo`, `LoginRequest`.
 
+`UserInfo` includes `avatar string` and `additional map[string]json2.Any`, plus
+`name_from_additional()` and `avatar_from_additional()` methods. Authorities
+store `name` and `avatar` inside `additional`, a user-editable JSON object.
+
 ## Transport
 
 ```v
@@ -61,7 +65,8 @@ pub interface HttpTransport {
 | `authorization_bearer(header) ?string` | Extract a bearer token |
 
 `VerifyOptions{issuer, audience, now, clock_skew_secs, require_exp, nonce}` ·
-`TokenClaims{iss, sub, aud, exp, iat, nbf, jti, nonce, acr, amr, link}`.
+`TokenClaims{iss, sub, aud, exp, iat, nbf, jti, nonce, acr, amr, link, avatar, additional}`
+and `name_from_additional()`.
 `alg: none`, HS256 and unknown `kid` are rejected.
 
 ## JWKS

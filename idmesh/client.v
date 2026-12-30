@@ -73,14 +73,37 @@ pub:
 	scope         string
 }
 
-// UserInfo is the standard subset of /userinfo claims.
+// UserInfo is the standard subset of /userinfo claims plus additional data.
 pub struct UserInfo {
 pub:
 	sub                string
-	name               string
 	email              string
 	email_verified     bool
 	preferred_username string
+pub mut:
+	name       string
+	avatar     string
+	additional map[string]json2.Any
+}
+
+// name_from_additional returns the display name from additional, falling back
+// to the flat name field.
+pub fn (u UserInfo) name_from_additional() string {
+	val := u.additional['name'] or { json2.Any('') }
+	if val.str() != '' {
+		return val.str()
+	}
+	return u.name
+}
+
+// avatar_from_additional returns the avatar URL from additional, falling back
+// to the flat avatar field.
+pub fn (u UserInfo) avatar_from_additional() string {
+	val := u.additional['avatar'] or { json2.Any('') }
+	if val.str() != '' {
+		return val.str()
+	}
+	return u.avatar
 }
 
 // LoginRequest is everything a caller must keep between redirect and
@@ -216,7 +239,14 @@ pub fn (c &Client) userinfo(access_token string) !UserInfo {
 		'Accept':        'application/json'
 	})!
 	body := check_response(resp)!
-	return json2.decode[UserInfo](body, json2.DecoderOptions{})
+	mut info := json2.decode[UserInfo](body, json2.DecoderOptions{})!
+	if info.name == '' {
+		info.name = info.name_from_additional()
+	}
+	if info.avatar == '' {
+		info.avatar = info.avatar_from_additional()
+	}
+	return info
 }
 
 // fetch_jwks downloads the authority's public keys.

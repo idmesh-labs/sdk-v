@@ -4,6 +4,7 @@ import crypto.ed25519
 import encoding.base64
 import idmesh
 import idmesh.testing
+import json2
 
 const auth = 'http://auth.local'
 
@@ -96,6 +97,22 @@ fn test_userinfo() ! {
 	info := mock_client(transport).userinfo('at-1')!
 	assert info.sub == 'alice@s1.corp'
 	assert info.email_verified
+}
+
+fn test_userinfo_additional() ! {
+	transport := testing.MockTransport{
+		responses: {
+			'GET ${auth}/userinfo': idmesh.HttpResponse{
+				status: 200
+				body:   '{"sub":"alice@s1.corp","email":"alice@corp.local","email_verified":true,"avatar":"https://img.local/a.png","additional":{"name":"Alice Smith","avatar":"https://img.local/a.png","department":"sales"}}'
+			}
+		}
+	}
+	info := mock_client(transport).userinfo('at-1')!
+	assert info.name_from_additional() == 'Alice Smith'
+	assert info.avatar_from_additional() == 'https://img.local/a.png'
+	dept := info.additional['department'] or { json2.Any('') }
+	assert dept.str() == 'sales'
 }
 
 fn test_revoke() ! {

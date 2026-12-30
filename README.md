@@ -93,7 +93,7 @@ fn main() {
 | `exchange_code(code, verifier)` | Redeem the code |
 | `refresh(refresh_token)` | Rotate a token set |
 | `revoke(token)` | RFC 7009 revocation |
-| `userinfo(access_token)` | UserInfo claims |
+| `userinfo(access_token)` | UserInfo claims including `additional`, `avatar`, `name_from_additional()` |
 | `fetch_jwks()` | Download public keys |
 | `verify_token(token, opts)` | Verify signature and claims (issuer auto-detected) |
 

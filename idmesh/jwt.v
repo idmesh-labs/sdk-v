@@ -33,6 +33,16 @@ pub:
 	acr   string
 	amr   []string
 	link  []string
+pub mut:
+	avatar     string
+	additional map[string]json2.Any
+}
+
+// name_from_additional returns the display name from a token's additional
+// claims, or '' when absent.
+pub fn (c TokenClaims) name_from_additional() string {
+	val := c.additional['name'] or { json2.Any('') }
+	return val.str()
 }
 
 // DecodedJwt is a parsed but not yet verified token.
@@ -66,7 +76,16 @@ pub fn decode_jwt(token string) !DecodedJwt {
 		return error('idmesh: malformed JWT')
 	}
 	header := json2.decode[JwtHeader](base64.url_decode_str(parts[0]), json2.DecoderOptions{})!
-	claims := json2.decode[TokenClaims](base64.url_decode_str(parts[1]), json2.DecoderOptions{})!
+	mut claims := json2.decode[TokenClaims](base64.url_decode_str(parts[1]), json2.DecoderOptions{})!
+	all := json2.decode[map[string]json2.Any](base64.url_decode_str(parts[1]), json2.DecoderOptions{}) or { map[string]json2.Any{} }
+	avatar_val := all['avatar'] or { json2.Any('') }
+	claims.avatar = avatar_val.str()
+	additional_val := all['additional'] or { json2.Any('') }
+	if additional_val.str() != '' {
+		claims.additional = json2.decode[map[string]json2.Any](additional_val.str(), json2.DecoderOptions{}) or {
+			map[string]json2.Any{}
+		}
+	}
 	return DecodedJwt{
 		header:        header
 		claims:        claims
